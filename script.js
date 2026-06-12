@@ -141,6 +141,49 @@
     .forEach((el) => counterObserver.observe(el));
 })();
 
+/* ===== Background Music ===== */
+(function initMusic() {
+  const audio = document.getElementById("bgMusic");
+  const toggle = document.getElementById("musicToggle");
+  const label = document.getElementById("musicLabel");
+  if (!audio || !toggle) return;
+
+  audio.volume = 0.55;
+  let started = false;
+
+  function play() {
+    audio.play().then(() => {
+      toggle.classList.add("playing");
+      toggle.setAttribute("aria-pressed", "true");
+      label.textContent = "Aj Se Teri";
+      started = true;
+    }).catch(() => {
+      // Autoplay blocked — wait for explicit click
+    });
+  }
+
+  function pause() {
+    audio.pause();
+    toggle.classList.remove("playing");
+    toggle.setAttribute("aria-pressed", "false");
+    label.textContent = "Play song";
+  }
+
+  toggle.addEventListener("click", () => {
+    if (audio.paused) play();
+    else pause();
+  });
+
+  // Try to start music on the first user interaction anywhere on the page
+  function tryAutoStart() {
+    if (!started && audio.paused) play();
+    window.removeEventListener("pointerdown", tryAutoStart);
+    window.removeEventListener("keydown", tryAutoStart);
+  }
+  window.addEventListener("pointerdown", tryAutoStart);
+  window.addEventListener("keydown", tryAutoStart);
+})();
+
 /* ===== Smooth anchor scrolling ===== */
 document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
   anchor.addEventListener("click", function (e) {
