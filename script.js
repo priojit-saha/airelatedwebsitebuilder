@@ -1,106 +1,153 @@
-// Smooth scrolling for navigation links
-document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-    anchor.addEventListener('click', function (e) {
-        e.preventDefault();
-        const target = document.querySelector(this.getAttribute('href'));
-        if (target) {
-            target.scrollIntoView({
-                behavior: 'smooth',
-                block: 'start'
-            });
-        }
-    });
-});
+/* ===== Loading Screen ===== */
+(function initLoader() {
+  const bar = document.getElementById("loaderBar");
+  const percentEl = document.getElementById("loaderPercent");
+  const statusEl = document.getElementById("loaderStatus");
+  const loader = document.getElementById("loader");
 
-// Add scroll effect to navbar
-let navbar = document.querySelector('.navbar');
-let lastScroll = 0;
+  const steps = [
+    "Booting love.exe...",
+    "Compiling memories...",
+    "Fetching butterflies...",
+    "Resolving forever dependencies...",
+    "Optimizing happiness index...",
+    "Deploying to your heart ❤",
+  ];
 
-window.addEventListener('scroll', () => {
-    const currentScroll = window.pageYOffset;
-    
-    if (currentScroll <= 0) {
-        navbar.style.boxShadow = '0 2px 10px rgba(0, 0, 0, 0.05)';
-    } else {
-        navbar.style.boxShadow = '0 2px 20px rgba(0, 0, 0, 0.1)';
+  let progress = 0;
+  const tick = setInterval(() => {
+    progress += Math.random() * 9 + 4;
+    if (progress >= 100) progress = 100;
+
+    bar.style.width = progress + "%";
+    percentEl.textContent = Math.floor(progress) + "%";
+    statusEl.textContent = steps[Math.min(steps.length - 1, Math.floor(progress / (100 / steps.length)))];
+
+    if (progress >= 100) {
+      clearInterval(tick);
+      setTimeout(() => {
+        loader.classList.add("hidden");
+        document.body.style.overflow = "";
+      }, 550);
     }
-    
-    lastScroll = currentScroll;
-});
+  }, 180);
 
-// Animate elements on scroll
-const observerOptions = {
-    threshold: 0.1,
-    rootMargin: '0px 0px -100px 0px'
-};
+  document.body.style.overflow = "hidden";
+})();
 
-const observer = new IntersectionObserver(function(entries) {
-    entries.forEach(entry => {
+/* ===== Floating Particles ===== */
+(function initParticles() {
+  const container = document.getElementById("particles");
+  if (!container) return;
+  const glyphs = ["❤", "♡", "✦", "❀"];
+  const count = window.innerWidth < 600 ? 14 : 26;
+
+  for (let i = 0; i < count; i++) {
+    const p = document.createElement("span");
+    p.className = "particle";
+    p.textContent = glyphs[Math.floor(Math.random() * glyphs.length)];
+    p.style.left = Math.random() * 100 + "vw";
+    p.style.fontSize = Math.random() * 14 + 10 + "px";
+    p.style.animationDuration = Math.random() * 12 + 10 + "s";
+    p.style.animationDelay = Math.random() * 12 + "s";
+    p.style.color = Math.random() > 0.5 ? "var(--pink)" : "var(--gold)";
+    container.appendChild(p);
+  }
+})();
+
+/* ===== Navbar scroll + mobile toggle ===== */
+(function initNav() {
+  const navbar = document.getElementById("navbar");
+  const toggle = document.getElementById("navToggle");
+  const links = document.getElementById("navLinks");
+
+  window.addEventListener("scroll", () => {
+    navbar.classList.toggle("scrolled", window.scrollY > 20);
+  });
+
+  toggle.addEventListener("click", () => links.classList.toggle("open"));
+  links.querySelectorAll("a").forEach((a) =>
+    a.addEventListener("click", () => links.classList.remove("open"))
+  );
+})();
+
+/* ===== Reveal on scroll ===== */
+(function initReveal() {
+  const observer = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
         if (entry.isIntersecting) {
-            entry.target.style.animation = 'fadeInUp 0.6s ease forwards';
-            observer.unobserve(entry.target);
+          entry.target.classList.add("in-view");
+          observer.unobserve(entry.target);
         }
-    });
-}, observerOptions);
+      });
+    },
+    { threshold: 0.15 }
+  );
+  document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
+})();
 
-// Observe all cards and sections
-document.querySelectorAll('.resource-card, .video-card, .gallery-item').forEach(el => {
-    el.style.opacity = '0';
-    observer.observe(el);
-});
+/* ===== Animated counters ===== */
+(function initCounters() {
+  // Days together — change this date to your real start date
+  const START_DATE = new Date("2025-01-01T00:00:00");
+  const daysEl = document.querySelector("[data-count-days]");
+  if (daysEl) {
+    const days = Math.max(
+      0,
+      Math.floor((Date.now() - START_DATE.getTime()) / 86400000)
+    );
+    daysEl.dataset.count = String(days);
+  }
 
-// Add hover effect to gallery items
-document.querySelectorAll('.gallery-item').forEach(item => {
-    item.addEventListener('mouseenter', function() {
-        this.querySelector('.gallery-caption').style.transform = 'translateY(-10px)';
-    });
-    
-    item.addEventListener('mouseleave', function() {
-        this.querySelector('.gallery-caption').style.transform = 'translateY(0)';
-    });
-});
+  function animate(el) {
+    const target = parseFloat(el.dataset.count || "0");
+    const decimals = parseInt(el.dataset.decimals || "0", 10);
+    const duration = 1600;
+    const start = performance.now();
 
-// Add loading animation for images
-document.querySelectorAll('img').forEach(img => {
-    img.addEventListener('load', function() {
-        this.style.animation = 'fadeIn 0.5s ease';
-    });
-    
-    img.addEventListener('error', function() {
-        this.style.opacity = '0.5';
-        this.style.border = '2px dashed #e5e7eb';
-        this.alt = 'Image placeholder - ' + this.alt;
-    });
-});
-
-// Mobile menu toggle (if needed in future)
-function initMobileMenu() {
-    const menuButton = document.createElement('button');
-    menuButton.innerHTML = '☰';
-    menuButton.className = 'mobile-menu-toggle';
-    menuButton.style.display = 'none';
-    
-    if (window.innerWidth <= 768) {
-        menuButton.style.display = 'block';
-        document.querySelector('.navbar .container').appendChild(menuButton);
-        
-        menuButton.addEventListener('click', function() {
-            const navLinks = document.querySelector('.nav-links');
-            navLinks.style.display = navLinks.style.display === 'flex' ? 'none' : 'flex';
+    function frame(now) {
+      const t = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - t, 3);
+      const val = target * eased;
+      el.textContent = val.toLocaleString(undefined, {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals,
+      });
+      if (t < 1) requestAnimationFrame(frame);
+      else
+        el.textContent = target.toLocaleString(undefined, {
+          minimumFractionDigits: decimals,
+          maximumFractionDigits: decimals,
         });
     }
-}
+    requestAnimationFrame(frame);
+  }
 
-// Initialize mobile menu on load and resize
-window.addEventListener('DOMContentLoaded', initMobileMenu);
-window.addEventListener('resize', initMobileMenu);
+  const counterObserver = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          animate(entry.target);
+          counterObserver.unobserve(entry.target);
+        }
+      });
+    },
+    { threshold: 0.4 }
+  );
 
-// Add fade in animation
-const style = document.createElement('style');
-style.textContent = `
-    @keyframes fadeIn {
-        from { opacity: 0; }
-        to { opacity: 1; }
+  document
+    .querySelectorAll("[data-count], [data-count-days]")
+    .forEach((el) => counterObserver.observe(el));
+})();
+
+/* ===== Smooth anchor scrolling ===== */
+document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
+  anchor.addEventListener("click", function (e) {
+    const target = document.querySelector(this.getAttribute("href"));
+    if (target) {
+      e.preventDefault();
+      target.scrollIntoView({ behavior: "smooth", block: "start" });
     }
-`;
-document.head.appendChild(style);
+  });
+});
